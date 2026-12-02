@@ -50,7 +50,6 @@ jobs:
                   if code.count("{") != code.count("}"):
                       raise SystemExit(f"Brace mismatch in {fname}")
 
-                  # Use node --check if available for accurate JS syntax validation
                   res = subprocess.run(["which", "node"], capture_output=True, text=True)
                   if res.returncode == 0:
                       chk = subprocess.run(["node", "--check", fpath], capture_output=True, text=True)
@@ -63,7 +62,11 @@ jobs:
       - name: Build Debug APK
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --stacktrace
+          ./gradlew assembleDebug --console=plain || {
+            echo "=== FAILURE SUMMARY ==="
+            ./gradlew assembleDebug --console=plain --rerun-tasks 2>&1 | grep -E "FAILURE:|What went wrong:|Execution failed for task|A problem occurred|Could not|Plugin .* was not found|Unresolved" -A 3 | head -n 40
+            exit 1
+          }
 
       - name: Upload Debug APK Artifact
         uses: actions/upload-artifact@v4
