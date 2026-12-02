@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ultimate Life OS V11.0</title>
+  <link rel="stylesheet" href="ui.css" />
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">ULTIMATE LIFE OS <span>V11.0</span></div>
+    <div style="display:flex;gap:6px;align-items:center;">
+      <span id="syncBadge" class="pill">Offline Ready</span>
+      <span id="rpgBadge" class="pill">Lv.1</span>
+    </div>
+  </header>
+
+  <div id="toast"></div>
+
+  <main class="container">
+
+    <!-- TAB 1: HOME -->
+    <section id="tab-home" class="tab-view active">
+      <div class="card">
+        <div class="card-title">
+          <span>Executive Command</span>
+          <span class="muted" id="todayDate"></span>
+        </div>
+        <div class="grid-4">
+          <div class="stat-box"><div class="stat-val" id="stXp">100</div><div class="stat-lbl">XP</div></div>
+          <div class="stat-box"><div class="stat-val" id="stStreak">1d</div><div class="stat-lbl">Streak</div></div>
+          <div class="stat-box"><div class="stat-val" id="stWater">0ml</div><div class="stat-lbl">Water</div></div>
+          <div class="stat-box"><div class="stat-val" id="stTasks">0</div><div class="stat-lbl">Open Tasks</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Quick Habits</span></div>
+        <div class="grid-2">
+          <button class="btn btn-sec" onclick="addWater(500)">💧 +500ml Water</button>
+          <button class="btn btn-green" onclick="logGym()">🏋️ Log Gym (+30 XP)</button>
+          <button class="btn btn-sec" onclick="toggleWake()">🌅 5:30 AM Wake</button>
+          <button class="btn btn-sec" onclick="addNamaz()">🕌 +1 Namaz</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Active Tasks</span>
+          <button class="btn btn-sm" onclick="quickAddTask()">+ Task</button>
+        </div>
+        <div id="taskList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: GEMINI -->
+    <section id="tab-ai" class="tab-view">
+      <div class="card">
+        <div class="card-title">
+          <span>🧠 Kivabe-Ki-Kothai-Kemne Solver</span>
+          <button class="btn btn-sm btn-purple" onclick="voiceToSolver()">🎤 Voice</button>
+        </div>
+        <textarea id="aiQuery" placeholder="যেকোনো সমস্যা, কুরআন/হাদিস আমল, বা ফ্যাক্টরি QMS প্রশ্ন লিখুন..."></textarea>
+        <div class="grid-2">
+          <button class="btn btn-full" onclick="runBlueprint()">⚡ Get Step-by-Step</button>
+          <button class="btn btn-sec btn-full" onclick="deployBlueprintTask()">📌 Deploy to Tasks</button>
+        </div>
+        <div id="blueprintOut" class="blueprint-out"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>🚨 Log Incident</span></div>
+        <input id="incTitle" placeholder="Incident (e.g., Pull Test / MD / Audit)" />
+        <select id="incCat">
+          <option value="QMS">QMS / Factory (Auto 24h CAPA)</option>
+          <option value="Office">Office / Management</option>
+          <option value="Personal">Personal / Mindset</option>
+        </select>
+        <button class="btn btn-red btn-full" onclick="addIncident()">Log Incident</button>
+      </div>
+    </section>
+
+    <!-- TAB 3: HUB -->
+    <section id="tab-hub" class="tab-view">
+      <div class="card">
+        <div class="card-title"><span>🏭 QMS Pull-Test Force Converter</span></div>
+        <div class="grid-2">
+          <input id="pullN" type="number" placeholder="Force (Newton)" oninput="calcPull()" />
+          <div class="stat-box"><div class="stat-val" id="pullKg">0 kg</div><div class="stat-lbl">kgf (≈ lbs)</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: GOOGLE -->
+    <section id="tab-google" class="tab-view">
+      <div class="card">
+        <div class="card-title"><span>☁️ Google Drive Sync</span></div>
+        <div class="grid-2">
+          <button class="btn btn-green" onclick="manualPush()">⬆️ Push to Drive</button>
+          <button class="btn btn-sec" onclick="manualPull()">⬇️ Pull / Restore</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>🔗 Google Apps Hub</span></div>
+        <div class="grid-4">
+          <button class="btn btn-sec btn-sm" onclick="ULOS.native.openGoogleApp('gemini')">Gemini</button>
+          <button class="btn btn-sec btn-sm" onclick="ULOS.native.openGoogleApp('gmail')">Gmail</button>
+          <button class="btn btn-sec btn-sm" onclick="ULOS.native.openGoogleApp('drive')">Drive</button>
+          <button class="btn btn-sec btn-sm" onclick="ULOS.native.openGoogleApp('calendar')">Calendar</button>
+          <button class="btn btn-sec btn-sm" onclick="ULOS.native.openGoogleApp('sheets')">Sheets</button>
+          <button class="btn btn-sec btn-sm" onclick="ULOS.native.openGoogleApp('docs')">Docs</button>
+          <button class="btn btn-sec btn-sm" onclick="ULOS.native.openGoogleApp('keep')">Keep</button>
+          <button class="btn btn-sec btn-sm" onclick="ULOS.native.openGoogleApp('maps','Shafipur Gazipur')">Maps</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: SETUP -->
+    <section id="tab-settings" class="tab-view">
+      <div class="card">
+        <div class="card-title"><span>🔑 Gemini & Cloud Setup</span></div>
+        <label class="muted">Gemini API Key</label>
+        <input id="setGeminiKey" type="password" placeholder="AIza..." />
+        <label class="muted">Apps Script Web App URL</label>
+        <input id="setCloudUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+        <label class="muted">Cloud Secret Token</label>
+        <input id="setCloudToken" type="password" placeholder="Secret token" />
+        <button class="btn btn-green btn-full" onclick="saveSettings()">Save Settings</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>🩺 System Health & Security</span></div>
+        <div class="grid-2">
+          <button class="btn btn-sec" onclick="togglePrivacy()">👁️ Privacy Blur</button>
+          <button class="btn btn-sec" onclick="checkUpdate()">🔄 Check Update</button>
+        </div>
+        <button class="btn btn-green btn-full" style="margin-top:8px;" onclick="runHealthCheck()">🩺 Run System Health Check</button>
+        <div id="healthOut" class="muted" style="margin-top:8px;"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="bnav">
+    <button class="active" onclick="switchTab('home', this)"><span class="ico">🏠</span>Home</button>
+    <button onclick="switchTab('ai', this)"><span class="ico">🧠</span>Gemini</button>
+    <button onclick="switchTab('hub', this)"><span class="ico">⚡</span>Hub</button>
+    <button onclick="switchTab('google', this)"><span class="ico">☁️</span>Google</button>
+    <button onclick="switchTab('settings', this)"><span class="ico">⚙️</span>Setup</button>
+  </nav>
+
+  <script src="core.js"></script>
+  <script src="deen_qms.js"></script>
+  <script src="reports_v11.js"></script>
+  <script>
+    let lastBlueprintTitle = "";
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      setTimeout(() => { el.style.display = "none"; }, 3000);
+    }
+
+    function switchTab(id, btn) {
+      document.querySelectorAll(".tab-view").forEach(v => v.classList.remove("active"));
+      document.getElementById("tab-" + id).classList.add("active");
+      document.querySelectorAll(".bnav button").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+    }
+
+    function render() {
+      const s = ULOS.state;
+      document.getElementById("todayDate").textContent = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+      document.getElementById("rpgBadge").textContent = "Lv." + s.rpg.level;
+      document.getElementById("syncBadge").textContent = s.meta.pendingSync ? "Sync Pending" : "Synced";
+      document.getElementById("stXp").textContent = s.rpg.xp;
+      document.getElementById("stStreak").textContent = s.rpg.streak + "d";
+      document.getElementById("stWater").textContent = s.habits.waterMl + "ml";
+      document.getElementById("stTasks").textContent = s.tasks.filter(t => !t.done).length;
+
+      const tl = document.getElementById("taskList");
+      tl.innerHTML = s.tasks.length ? s.tasks.slice(0, 12).map(t => `
+        <div class="list-item ${t.done ? "done" : ""}">
+          <span onclick="toggleTask('${t.id}')">${t.done ? "✅" : "⬜"} ${t.title}</span>
+          <button class="btn btn-sm btn-sec" onclick="deleteTask('${t.id}')">✕</button>
+        </div>`).join("") : '<div class="muted">কোনো টাস্ক নেই। + Task চেপে যোগ করুন।</div>';
+
+      const kEl = document.getElementById("setGeminiKey");
+      const uEl = document.getElementById("setCloudUrl");
+      const tEl = document.getElementById("setCloudToken");
+      if (document.activeElement !== kEl) kEl.value = s.settings.geminiKey || "";
+      if (document.activeElement !== uEl) uEl.value = s.settings.cloudUrl || "";
+      if (document.activeElement !== tEl) tEl.value = s.settings.cloudToken || "";
+    }
+
+    function addWater(ml) { ULOS.state.habits.waterMl += ml; ULOS.addXP(5, "Water"); render(); showToast("+500ml Water logged"); }
+    function logGym() { ULOS.state.habits.gymDone = true; ULOS.bus.emit("habit:gym"); render(); }
+    function toggleWake() { ULOS.state.habits.wake530 = !ULOS.state.habits.wake530; ULOS.addXP(15, "5:30 AM"); render(); showToast("5:30 AM updated"); }
+    function addNamaz() { ULOS.state.habits.namaz = Math.min(5, (ULOS.state.habits.namaz || 0) + 1); ULOS.addXP(10, "Namaz"); render(); showToast("নামাজ: " + ULOS.state.habits.namaz + "/5"); }
+
+    function quickAddTask() {
+      const title = prompt("নতুন টাস্ক লিখুন:");
+      if (!title) return;
+      ULOS.state.tasks.unshift({ id: "t_" + Date.now(), title, done: false, createdAt: new Date().toISOString() });
+      ULOS.save(); render();
+    }
+    function toggleTask(id) {
+      const t = ULOS.state.tasks.find(x => x.id === id);
+      if (t) { t.done = !t.done; if (t.done) ULOS.addXP(10, "Task Done"); else ULOS.save(); render(); }
+    }
+    function deleteTask(id) {
+      const idx = ULOS.state.tasks.findIndex(x => x.id === id);
+      if (idx > -1) { ULOS.moveToTrash("task", ULOS.state.tasks[idx]); ULOS.state.tasks.splice(idx, 1); ULOS.save(); render(); }
+    }
+
+    function voiceToSolver() {
+      ULOS.native.startVoice("bn", text => {
+        if (text) { document.getElementById("aiQuery").value = text; runBlueprint(); }
+      });
+    }
+    function runBlueprint() {
+      const q = document.getElementById("aiQuery").value.trim();
+      if (!q) return showToast("আগে কিছু লিখুন বা Voice দিন");
+      lastBlueprintTitle = q;
+      const out = document.getElementById("blueprintOut");
+      out.style.display = "block"; out.textContent = "⏳ Thinking...";
+      ULOS.solveBlueprint(q, res => { out.textContent = `[${res.mode}]\n\n${res.text}`; });
+    }
+    function deployBlueprintTask() {
+      if (!lastBlueprintTitle) return showToast("আগে একটি Blueprint তৈরি করুন");
+      ULOS.state.tasks.unshift({ id: "t_" + Date.now(), title: "Execute: " + lastBlueprintTitle.slice(0, 45), done: false });
+      ULOS.save(); render(); showToast("Tasks-এ Deploy করা হয়েছে!");
+    }
+
+    function addIncident() {
+      const title = document.getElementById("incTitle").value.trim();
+      const category = document.getElementById("incCat").value;
+      if (!title) return;
+      const inc = { id: "inc_" + Date.now(), title, category, createdAt: new Date().toISOString() };
+      ULOS.state.incidents.unshift(inc);
+      ULOS.bus.emit("incident:added", inc);
+      document.getElementById("incTitle").value = "";
+      ULOS.save(); render();
+    }
+
+    function calcPull() {
+      const n = Number(document.getElementById("pullN").value || 0);
+      const kg = (n / 9.80665).toFixed(2);
+      const lbs = (n * 0.224809).toFixed(1);
+      document.getElementById("pullKg").textContent = `${kg} kg (${lbs} lbs)`;
+    }
+
+    function manualPush() {
+      showToast("Syncing to Drive...");
+      ULOS.native.cloudSync("push", ULOS.state, res => showToast(res.ok ? "✅ Drive Synced!" : "❌ " + res.error));
+    }
+    function manualPull() {
+      showToast("Restoring from Drive...");
+      ULOS.native.cloudSync("pull", null, res => {
+        if (res.ok && res.data) { ULOS.state = res.data; ULOS.save(false); render(); showToast("✅ Restored!"); }
+        else showToast("❌ " + (res.error || "Pull failed"));
+      });
+    }
+
+    function saveSettings() {
+      ULOS.state.settings.geminiKey = document.getElementById("setGeminiKey").value.trim();
+      ULOS.state.settings.cloudUrl = document.getElementById("setCloudUrl").value.trim();
+      ULOS.state.settings.cloudToken = document.getElementById("setCloudToken").value.trim();
+      ULOS.save(); showToast("✅ Settings Saved!");
+    }
+
+    function togglePrivacy() {
+      ULOS.state.settings.privacyBlur = !ULOS.state.settings.privacyBlur;
+      if (ULOS.native.isAndroid()) window.AndroidBackup.setPrivacyMode(ULOS.state.settings.privacyBlur);
+      ULOS.save(); showToast("Privacy Blur: " + (ULOS.state.settings.privacyBlur ? "ON" : "OFF"));
+    }
+
+    function checkUpdate() {
+      if (!ULOS.native.isAndroid()) return showToast("APK-তে চেক করুন");
+      showToast("Checking GitHub...");
+      window.AndroidBackup.checkAppUpdate(ULOS.state.settings.repoSlug, "upd_cb");
+    }
+
+    function runHealthCheck() {
+      const s = ULOS.state || {};
+      const kb = (new Blob([JSON.stringify(s)]).size / 1024).toFixed(1);
+      const lines = [
+        `✅ Core Engine: v${s.meta?.version || "11.0.0"} (${kb} KB)`,
+        `${window.ULOS_DEEN ? "✅" : "❌"} deen_qms.js (Islamic + QMS + Finance)`,
+        `${window.ULOS_REP11 ? "✅" : "❌"} reports_v11.js (Individual Report Studio)`,
+        `${s.settings?.geminiKey ? "✅" : "⚠️"} Gemini API Key: ${s.settings?.geminiKey ? "Configured" : "Not Set"}`,
+        `${(s.settings?.cloudUrl && s.settings?.cloudToken) ? "✅" : "⚠️"} Google Drive Sync: ${(s.settings?.cloudUrl && s.settings?.cloudToken) ? "Configured" : "Not Set"}`
+      ];
+      document.getElementById("healthOut").innerHTML = lines.join("<br>");
+    }
+
+    ULOS.bus.on("toast", d => showToast(`${d.title}: ${d.msg}`));
+    ULOS.bus.on("ready", render);
+    ULOS.bus.on("state:updated", render);
+    ULOS.init();
+  </script>
+</body>
+</html>
