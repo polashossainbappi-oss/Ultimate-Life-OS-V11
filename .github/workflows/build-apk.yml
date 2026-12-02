@@ -1,0 +1,66 @@
+name: Build Ultimate Life OS V11 APK
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  verify-and-build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Accept Android SDK Licenses
+        run: |
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
+
+      - name: Verify Assets & Scripts
+        run: |
+          python3 - <<'EOF'
+          import os, re
+
+          assets_dir = "app/src/main/assets"
+          html_path = os.path.join(assets_dir, "index.html")
+          if not os.path.exists(html_path):
+              raise SystemExit("Missing index.html")
+
+          with open(html_path, "r", encoding="utf-8", errors="replace") as f:
+              html = f.read()
+
+          scripts = re.findall(r'<script\s+src=["\']([^"\']+)["\']', html)
+          print("Loaded scripts:", scripts)
+          for s in scripts:
+              if not os.path.exists(os.path.join(assets_dir, s)):
+                  raise SystemExit(f"Missing script asset: {s}")
+
+          for fname in sorted(os.listdir(assets_dir)):
+              if fname.endswith(".js"):
+                  with open(os.path.join(assets_dir, fname), "r", encoding="utf-8", errors="replace") as f:
+                      code = f.read()
+                  if code.count("{") != code.count("}"):
+                      raise SystemExit(f"Brace mismatch in {fname}")
+                  if code.count("(") != code.count(")"):
+                      raise SystemExit(f"Parenthesis mismatch in {fname}")
+
+          print("All assets verified successfully.")
+          EOF
+
+      - name: Build Debug APK
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --stacktrace
+
+      - name: Upload Debug APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ultimate-Life-OS-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
