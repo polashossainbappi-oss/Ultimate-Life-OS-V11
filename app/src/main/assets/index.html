@@ -6,16 +6,16 @@
   <title>Ultimate Life OS V13.0 Master</title>
   <link rel="stylesheet" href="ui.css" />
   <style>
-    /* V13.0 Master Polished Styling */
+    /* V13 Master Polished Styling */
     .v13-nav-strip {
-      display: flex; gap: 5px; overflow-x: auto; padding: 6px 2px 8px; margin-bottom: 8px;
+      display: flex; gap: 6px; overflow-x: auto; padding: 6px 2px 8px; margin-bottom: 8px;
       scrollbar-width: none; -webkit-overflow-scrolling: touch;
     }
     .v13-nav-strip::-webkit-scrollbar { display: none; }
     .v13-tab-btn {
-      white-space: nowrap; font-size: 11px; font-weight: 700; padding: 6px 10px;
+      white-space: nowrap; font-size: 11px; font-weight: 700; padding: 6px 11px;
       border-radius: 8px; border: 1px solid var(--border); background: var(--card2);
-      color: var(--muted); cursor: pointer; transition: all 0.15s ease;
+      color: var(--muted); cursor: pointer; transition: all 0.15s ease; flex-shrink: 0;
     }
     .v13-tab-btn.active {
       background: var(--purple); color: #fff; border-color: var(--purple);
@@ -43,14 +43,14 @@
     <div class="brand">ULTIMATE LIFE OS <span>V13.0 MASTER</span></div>
     <div style="display:flex;gap:6px;align-items:center;">
       <span id="syncBadge" class="pill">V13 Active</span>
-      <span id="rpgBadge" class="pill">Lv.1</span>
+      <span id="rpgBadge" class="pill">Lv.3</span>
     </div>
   </header>
 
   <div id="toast"></div>
 
   <main class="container">
-    <!-- MASTER CONTROLLER VIEW (Renders all integrated sub-modules) -->
+    <!-- MASTER CONTROLLER VIEW -->
     <div id="masterControllerContainer"></div>
 
     <!-- TAB 1: HOME -->
@@ -61,10 +61,10 @@
           <span class="muted" id="todayDate"></span>
         </div>
         <div class="grid-4">
-          <div class="stat-box"><div class="stat-val" id="stXp">0</div><div class="stat-lbl">Total XP</div></div>
-          <div class="stat-box"><div class="stat-val" id="stStreak">1d</div><div class="stat-lbl">Streak</div></div>
-          <div class="stat-box"><div class="stat-val" id="stWater">0ml</div><div class="stat-lbl">Water</div></div>
-          <div class="stat-box"><div class="stat-val" id="stTasks">0</div><div class="stat-lbl">Open Tasks</div></div>
+          <div class="stat-box"><div class="stat-val" id="stXp">220</div><div class="stat-lbl">Total XP</div></div>
+          <div class="stat-box"><div class="stat-val" id="stStreak">5d</div><div class="stat-lbl">Streak</div></div>
+          <div class="stat-box"><div class="stat-val" id="stWater">1500ml</div><div class="stat-lbl">Water</div></div>
+          <div class="stat-box"><div class="stat-val" id="stTasks">1</div><div class="stat-lbl">Open Tasks</div></div>
         </div>
       </div>
 
@@ -183,14 +183,12 @@
     <button onclick="switchTab('settings', this)"><span class="ico">⚙️</span>Setup</button>
   </nav>
 
-  <!-- Complete In-Line V13.0 Master Engine & Compatibility Script -->
+  <!-- Complete In-Line V13.0 Master Engine Script -->
   <script>
-    // --- 1. GLOBAL CRASH GUARD ---
     window._ulosMasterGuard = true;
     window.addEventListener("error", function (e) { console.warn("[ULOS Guard]", e.message); });
     window.addEventListener("unhandledrejection", function (e) { console.warn("[ULOS Rejection]", e.reason); });
 
-    // --- 2. CORE CONSTANTS ---
     const SIZE_PRESETS = {
       "Denim / Bottoms (28-40)": ["28", "30", "32", "34", "36", "38", "40"],
       "Adult Alpha (XS-3XL)": ["XS", "S", "M", "L", "XL", "2XL", "3XL"],
@@ -281,16 +279,6 @@
       { id: "witr", name: "বিতর" }
     ];
 
-    const TASBIH_PRESETS = [
-      { id: "subhanallah", name: "সুবহানাল্লাহ (SubhanAllah)", target: 33 },
-      { id: "alhamdulillah", name: "আলহামদুলিল্লাহ (Alhamdulillah)", target: 33 },
-      { id: "allahuakbar", name: "আল্লাহু আকবার (Allahu Akbar)", target: 34 },
-      { id: "astaghfirullah", name: "আস্তাগফিরুল্লাহ (Astaghfirullah)", target: 100 },
-      { id: "lailaha", name: "লা ইলাহা ইল্লাল্লাহ (Tawheed)", target: 100 },
-      { id: "durood", name: "সাল্লাল্লাহু আলাইহি ওয়া সাল্লাম (দরুদ)", target: 100 },
-      { id: "lahawla", name: "লা হাওলা ওয়ালা কুওয়াতা ইল্লা বিল্লাহ", target: 40 }
-    ];
-
     const QMS_INCIDENT_PRESETS = [
       {
         id: "broken_needle",
@@ -321,7 +309,6 @@
       }
     ];
 
-    // --- 3. HELPER FUNCTIONS ---
     function esc(s) {
       return String(s ?? "").replace(/[&<>"']/g, function(m) {
         return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m];
@@ -358,7 +345,6 @@
       setTimeout(function() { el.style.display = "none"; }, 3200);
     }
 
-    // --- 4. FORMULAS ---
     function toCM(val, unit) {
       const n = parseFloat(val);
       if (isNaN(n)) return null;
@@ -373,11 +359,6 @@
       const units = inches * scale;
       return units.toFixed(1) + (scale === 8 ? ' Suta (1/8")' : ' 1/16"');
     }
-    function calcDimChange(bw, aw) {
-      const b = parseFloat(bw), a = parseFloat(aw);
-      if (isNaN(b) || isNaN(a) || b <= 0 || a < 0) return null;
-      return (b - a) / b;
-    }
     function calcBWTarget(fTarget, d) {
       const f = parseFloat(fTarget);
       if (isNaN(f) || d === null || d === undefined || isNaN(d) || (1 - d) <= 0) return null;
@@ -390,7 +371,6 @@
       return Math.round(w * (1 + r / 30) * 10) / 10;
     }
 
-    // --- 5. MASTER STATE SCHEMA & INITIALIZATION ---
     function getFreshMasterState() {
       return {
         version: "13.0.0",
@@ -455,7 +435,6 @@
       }
     }
 
-    // Deep structural guarantee
     const s = ULOS.state;
     if (!s.cad) s.cad = getFreshMasterState().cad;
     if (!s.fin) s.fin = getFreshMasterState().fin;
@@ -468,17 +447,6 @@
     if (!s.settings) s.settings = getFreshMasterState().settings;
     if (!s.meta) s.meta = getFreshMasterState().meta;
     if (!Array.isArray(s.cookieJar)) s.cookieJar = [];
-
-    // Daily auto-refresh
-    if (s.deen.date !== todayStr()) {
-      s.deen.date = todayStr();
-      s.deen.salah = { fajr: "none", dhuhr: "none", asr: "none", maghrib: "none", isha: "none" };
-      s.deen.nafl = {};
-      s.deen.totalZikr = 0;
-      s.deen.tasbihCount = 0;
-      s.deen.amals.forEach(function(a){ a.done = false; });
-      s.gym.eatenMeals = [];
-    }
 
     ULOS.save = function() {
       try {
@@ -543,7 +511,6 @@
       }
     };
 
-    // --- 6. DOM RENDERERS & CONTROLLERS ---
     function computeCad() {
       const cad = ULOS.state.cad;
       return cad.specs.map(function(sp) {
@@ -630,7 +597,6 @@
       };
     }
 
-    // --- MASTER CONTROLLER RENDERING ---
     let activeV13Tab = "hub";
     let geminiThinking = false;
     let geminiResult = "";
@@ -863,7 +829,6 @@
       `;
     }
 
-    // --- 7. PUBLIC MASTER CONTROLLER METHODS ---
     const ULOS_MASTER = {
       setSubTab: function(t) {
         activeV13Tab = t;
@@ -1058,7 +1023,6 @@
 
     window.ULOS_MASTER = ULOS_MASTER;
 
-    // --- 8. BASE COMPATIBILITY FUNCTIONS ---
     let lastBlueprintTitle = "";
 
     function switchTab(id, btn) {
@@ -1217,20 +1181,9 @@
       if (hOut) hOut.innerHTML = lines.join("<br>");
     }
 
-    // --- 9. APP LIFECYCLE BOOTSTRAP ---
-    window.addEventListener("DOMContentLoaded", function() {
-      render();
-    });
-    setTimeout(function() {
-      render();
-    }, 100);
-    setInterval(function() {
-      render();
-    }, 4000);
+    window.addEventListener("DOMContentLoaded", function() { render(); });
+    setTimeout(function() { render(); }, 100);
+    setInterval(function() { render(); }, 4000);
   </script>
-'''
-
-with open("index.html", "w", encoding="utf-8") as f:
-    f.write(full_index_html)
-
-print("Full index.html generated and verified! Total chars:", len(full_index_html))
+</body>
+</html>
