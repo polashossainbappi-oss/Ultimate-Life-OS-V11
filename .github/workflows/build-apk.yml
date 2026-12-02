@@ -26,7 +26,7 @@ jobs:
       - name: Verify Assets & Scripts
         run: |
           python3 - <<'EOF'
-          import os, re
+          import os, re, subprocess
 
           assets_dir = "app/src/main/assets"
           html_path = os.path.join(assets_dir, "index.html")
@@ -44,14 +44,20 @@ jobs:
 
           for fname in sorted(os.listdir(assets_dir)):
               if fname.endswith(".js"):
-                  with open(os.path.join(assets_dir, fname), "r", encoding="utf-8", errors="replace") as f:
+                  fpath = os.path.join(assets_dir, fname)
+                  with open(fpath, "r", encoding="utf-8", errors="replace") as f:
                       code = f.read()
                   if code.count("{") != code.count("}"):
                       raise SystemExit(f"Brace mismatch in {fname}")
-                  if code.count("(") != code.count(")"):
-                      raise SystemExit(f"Parenthesis mismatch in {fname}")
 
-          print("All assets verified successfully.")
+                  # Use node --check if available for accurate JS syntax validation
+                  res = subprocess.run(["which", "node"], capture_output=True, text=True)
+                  if res.returncode == 0:
+                      chk = subprocess.run(["node", "--check", fpath], capture_output=True, text=True)
+                      if chk.returncode != 0:
+                          raise SystemExit(f"JS syntax error in {fname}: {chk.stderr}")
+
+          print("All assets and JS syntax verified successfully.")
           EOF
 
       - name: Build Debug APK
